@@ -55,6 +55,9 @@ int main(int argc, char** argv)
   user_command.add_subparser(user_search_command);
   args.add_subparser(user_command);
 
+#if __OPTIMIZE__ != 1
+  std::cerr << "WARNING: THIS IS AN UNOPTIMIZED BUILD!" << endl;
+#endif
 
   try {
     args.parse_args(argc, argv);
