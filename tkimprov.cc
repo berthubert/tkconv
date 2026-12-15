@@ -39,8 +39,6 @@ int main(int argc, char** argv)
 {
   set<string> idsondisk;
 
-  SQLiteWriter sqlw("tk.sqlite3", SQLWFlag::ReadOnly);
-  
   ConversionFailureDB cfdb;
   MHelper mh;
   auto unattempted = cfdb.getUnattemptedItems();
