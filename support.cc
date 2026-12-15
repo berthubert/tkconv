@@ -72,6 +72,10 @@ string getContentsOfFile(const std::string& fname)
   return "";
 }
 
+bool isValidId(const std::string& id)
+{
+  return id.find_first_not_of("0123456789-abcdef") == string::npos;
+}
 
 // we add the slash to prefix for you, you need to put the . in the suffix (if you want one)
 string makePathForId(const std::string& id, const std::string& prefix, const std::string& suffix, bool makepath)
@@ -142,6 +146,16 @@ bool isPresentNonEmpty(const std::string& id, const std::string& prefix, const s
   if(siz)
     *siz = sb.st_size;
   return true;
+}
+
+bool isDocumentIdImproved(const std::string& id)
+{
+  string impfname = makePathForId(id, "improvdocs");
+  struct stat buf;
+  if(stat(impfname.c_str(), &buf) < 0)
+    return false;
+  
+  return buf.st_size > 0;
 }
 
 bool isPresentRightSize(const std::string& id, int64_t size, const std::string& prefix)

@@ -58,6 +58,7 @@ struct TimeKeeper
   std::mutex d_lock;
 };
 
+bool isValidId(const std::string& id);
 
 // we add the / to prefix for you
 std::string makePathForId(const std::string& id, const std::string& prefix="docs", const std::string& suffix="", bool makepath=false);
@@ -71,6 +72,7 @@ bool haveExternalIdFile(const std::string& id, const std::string& prefix="op", c
 // for external ids
 bool haveExternalIdFileRightSize(const std::string& id, int64_t siz, const std::string& prefix, const std::string& suffix);
 
+bool isDocumentIdImproved(const std::string& id);
 
 // returns "f3/12" 
 std::string getSubdirForExternalID(const std::string& in);
