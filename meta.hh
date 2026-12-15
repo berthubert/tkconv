@@ -38,3 +38,15 @@ private:
   SQLiteWriter d_sqlw;
 
 };
+
+
+struct ImprovedDocument
+{
+  std::string id;
+  std::string nummer;
+  std::string onderwerp;
+  std::string datum; 
+};
+
+std::vector<ImprovedDocument> getImprovedDocuments();
+

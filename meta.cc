@@ -1,5 +1,9 @@
 #include "meta.hh"
 #include "support.hh"
+#include <fmt/format.h>
+#include <fmt/printf.h>
+#include <fmt/os.h>
+#include <filesystem>
 
 using namespace std;
 
@@ -95,5 +99,37 @@ vector<ConversionFailureDB::Item> ConversionFailureDB::getItems()
   for(const auto& f : failures) {
     ret.push_back(makeItem(f));
   }
+  return ret;
+}
+
+std::vector<ImprovedDocument> getImprovedDocuments()
+{
+  SQLiteWriter sqlw(":memory:");
+  sqlw.queryT("ATTACH DATABASE 'file:tk.sqlite3?mode=ro' AS aux1");
+
+  
+  std::vector<ImprovedDocument> ret;
+  struct stat statbuf;
+  for(int x=0; x < 256; ++x) {
+    for(int y=0; y < 256; ++y) {
+      string dir = fmt::sprintf("improvdocs/%02x/%02x/", x, y);
+      if((stat(dir.c_str(), &statbuf) < 0) && errno == ENOENT)
+	continue;
+	
+      for(const auto& entry : std::filesystem::directory_iterator(dir)) {
+	std::string filenameStr = entry.path().filename().string();
+	if(isValidId(filenameStr))
+	  sqlw.addValue({{"id", filenameStr}}, "tofind");
+	else {
+	  cerr << "rejected '"<<filenameStr<<"'\n";
+	}
+      }
+    }
+  }
+
+  auto hits = sqlw.queryT("select Document.id, nummer, onderwerp, substr(datum,0, 11) datum from aux1.Document, tofind where Document.id=tofind.id order by datum desc");
+  ret.reserve(hits.size());
+  for(const auto& h : hits)
+    ret.emplace_back(eget(h, "id"), eget(h, "nummer"), eget(h, "onderwerp"), eget(h, "datum"));
   return ret;
 }
