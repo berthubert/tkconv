@@ -20,6 +20,7 @@
 #include "search.hh"
 #include "ical.hh"
 #include "sitemaps.hh"
+#include "meta.hh"
 #include <sqlite3.h>
 
 using namespace std;
@@ -1837,6 +1838,7 @@ int main(int argc, char** argv)
       return;
     }
 
+    
     if(eget(ret[0], "soort") == "Schriftelijke vragen") {
       auto antwoorden = sqlw->queryT("select document2.nummer,document2.onderwerp from Document,link, zaak, link as link2, document document2 where document.nummer=? and link.van=document.id and link.linkSoort='Zaak' and zaak.id=link.naar and link2.naar=zaak.id and document2.id = link2.van and document2.soort='Antwoord schriftelijke vragen'", {nummer});
       data["antwoorden"] = packResultsJson(antwoorden);
@@ -1847,7 +1849,8 @@ int main(int argc, char** argv)
     string externeid = eget(ret[0], "externeidentifier");
     data["meta"] = packResultsJson(ret)[0];
     data["meta"]["datum"] = ((string)data["meta"]["datum"]).substr(0, 10);
-    
+
+    data["meta"]["isImproved"]= isDocumentIdImproved(eget(ret[0], "id"));
     string bijgewerkt = data["meta"]["bijgewerkt"];
     if(bijgewerkt.size() > 10) {
       bijgewerkt[10]=' ';
@@ -2155,6 +2158,30 @@ int main(int argc, char** argv)
     fmt::print("Returned {} kamerstukdossiers\n", docs.size());
   });
 
+
+  sws.d_svr.Get("/ontoegankelijk.html", [&tp](const httplib::Request &req, httplib::Response &res) {
+    nlohmann::json data;
+    auto imp = getImprovedDocuments();
+    nlohmann::json ontoegankelijk = nlohmann::json::array();
+    int count=0;
+    for(const auto& o : imp) {
+      if(count++ >= 200)
+	break;
+      nlohmann::json oj = nlohmann::json::object();
+      oj["id"] = o.id;
+      oj["datum"] = o.datum;
+      oj["nummer"] = o.nummer;
+      oj["onderwerp"] = o.onderwerp;
+      ontoegankelijk.push_back(oj);
+    }
+
+    data["ontoegankelijk"] = ontoegankelijk;
+    inja::Environment e;
+    e.set_html_autoescape(true); 
+
+    res.set_content(e.render_file("./partials/ontoegankelijk.html", data), "text/html");
+    
+  });
   
   // select * from persoonGeschenk, Persoon where Persoon.id=persoonId order by Datum desc
 
