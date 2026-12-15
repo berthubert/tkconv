@@ -8,11 +8,17 @@
 #include "sqlwriter.hh"
 #include <deque>
 #include <mutex>
+#include "meta.hh"
 
 using namespace std;
 
 int main(int argc, char**argv)
 {
+  auto imps = getImprovedDocuments();
+  for(const auto& i : imps) {
+    fmt::print("{} {} {}: {}\n", i.datum, i.id, i.nummer, i.onderwerp);
+  }
+  /*
   SQLiteWriter sqlw("tk.sqlite3", SQLWFlag::ReadOnly);
 
   auto sfracties=sqlw.queryT("select afkorting from Fractie where datumInactief=''");
@@ -44,4 +50,5 @@ int main(int argc, char**argv)
     for(auto& [afko,sec] : spreekfracties)
       fmt::print("{};{};{};{}\n", verg, afko, sec, 100.0*sec/sum);
   }
+  */
 }
