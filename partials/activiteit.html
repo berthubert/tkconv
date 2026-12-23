@@ -31,7 +31,13 @@ haveMonitor: false
 </hblock>
 
 <h4><span x-text="activiteit['meta'].datum.replace('T', ' ')"></span> <span x-text="activiteit['zaal'].naam"></span></h4>
-<h4 x-text="activiteit['meta'].voortouwNaam"></h4>	
+<template x-if="activiteit.meta.commissieId.length">
+  <h5><a x-text="activiteit['meta'].voortouwNaam" x-bind:href="'./commissie.html?id='+activiteit['meta'].commissieId"></a></h5>
+</template>
+<template x-if="!activiteit.meta.commissieId.length">
+  <h5 x-text="activiteit['meta'].voortouwNaam"></h5>
+</template>
+
 <template x-if="activiteit['videourl'].length">
   <div>
     <a x-bind:href="activiteit['videourl']+'/video'">Link naar debat direct</a>
