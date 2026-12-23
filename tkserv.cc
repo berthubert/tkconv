@@ -1090,7 +1090,7 @@ int main(int argc, char** argv)
     string nummer=req.path_params.at("nummer"); // 2024A02517
     auto sqlw = tp.getLease();
 
-    auto ret=sqlw->queryT("select * from Activiteit where nummer=? order by rowid desc limit 1", {nummer});
+    auto ret=sqlw->queryT("select Activiteit.*, Commissie.id as commissieId from Activiteit left join Commissie on (commissie.naam like voorTouwNaam OR commissie.afkorting like voortouwAfkorting) where Activiteit.nummer=? order by Activiteit.rowid desc limit 1", {nummer});
     
     if(ret.empty()) {
       res.set_content("Found nothing!!", "text/plain");
@@ -1098,6 +1098,11 @@ int main(int argc, char** argv)
     }
     nlohmann::json r = nlohmann::json::object();
     r["meta"] = packResultsJson(ret)[0];
+    string cnaam = r["meta"]["voortouwNaam"];
+    if(!cnaam.empty())
+      if(cnaam[0] == 'v')
+	cnaam[0] = 'V';
+    r["meta"]["voortouwNaam"]=cnaam;
 
     string activiteitId = r["meta"]["id"];
 
