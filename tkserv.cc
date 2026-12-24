@@ -662,8 +662,8 @@ int main(int argc, char** argv)
     j["leden"] = packResultsJson(sqlw->queryT("select Commissie.naam, commissie.afkorting cafkorting, commissiezetel.gewicht, CommissieZetelVastPersoon.functie cfunctie, persoon.*, fractie.afkorting fafkorting from Commissie,CommissieZetel,CommissieZetelVastPersoon, Persoon,fractiezetelpersoon,fractiezetel,fractie where Persoon.id=commissiezetelvastpersoon.PersoonId and CommissieZetel.commissieId = Commissie.id and CommissieZetelVastpersoon.CommissieZetelId = commissiezetel.id and fractiezetel.id=fractiezetelpersoon.fractiezetelid and fractie.id=fractiezetel.fractieid and fractiezetelpersoon.persoonId = Persoon.id and commissie.id=? and fractie.datumInactief='' and fractiezetelpersoon.totEnMet='' and CommissieZetelVastPersoon.totEnMet='' order by commissiezetel.gewicht", {id})); 
 
     j["zaken"] = packResultsJson(sqlw->queryT("select * from ZaakActor,Zaak where commissieId=? and Zaak.id=ZaakActor.zaakid order by gestartOp desc limit 20", {id}));
-
-    j["activiteiten"] = packResultsJson(sqlw->queryT("select Activiteit.*, 'Voortouwcommissie' as relatie from Activiteit,Commissie where commissie.id=? and voortouwnaam like commissie.naam  union all select Activiteit.*, relatie from ActiviteitActor,Activiteit where commissieId=? and Activiteit.id=ActiviteitActor.activiteitid order by datum desc limit 50", {id, id}));
+    string dlim = getDateDBFormat(time(0)-30*86400); // 30 days before, ordered in ascending order
+    j["activiteiten"] = packResultsJson(sqlw->queryT("select Activiteit.*, 'Voortouwcommissie' as relatie from Activiteit,Commissie where commissie.id=? and voortouwnaam like commissie.naam  and datum > ? union all select Activiteit.*, relatie from ActiviteitActor,Activiteit where commissieId=? and Activiteit.id=ActiviteitActor.activiteitid and datum > ? order by datum asc limit 50", {id, dlim, id, dlim}));
 		   
     res.set_content(j.dump(), "application/json");    
   });
